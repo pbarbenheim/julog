@@ -156,6 +156,8 @@ class _JugendlicheScreenState extends ConsumerState<JugendlicheScreen> {
 
             if (_isEditing) {
               return JugendlicherForm(
+                // A new form per person, so no input is carried over to another
+                key: ValueKey(selectedJugendlicher.id),
                 initialJugendlicher: selectedJugendlicher,
                 onSave:
                     (
