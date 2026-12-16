@@ -447,9 +447,9 @@ final class Jldb {
     });
   }
 
-  AsyncResultOptional<BetreuerApiModel> getBetreuer(UUID id) async {
+  AsyncResult<BetreuerApiModel?> getBetreuer(UUID id) async {
     const sql = 'select id, name, sex from betreuer where id = ?;';
-    return Result.safeNullableAsync(() async {
+    return Result.safeAsync(() async {
       _getBetreuerStmnt ??= await _database.prepare(sql, peristent: true);
       final result = await _getBetreuerStmnt!.select([id.toString()]);
       if (result.isEmpty) {
@@ -465,9 +465,9 @@ final class Jldb {
     });
   }
 
-  AsyncResultOptional<String> getConfigValue(String key) async {
+  AsyncResult<String?> getConfigValue(String key) async {
     const sql = 'select val from config where field = ?;';
-    return Result.safeNullableAsync(() async {
+    return Result.safeAsync(() async {
       _getConfigStmnt ??= await _database.prepare(sql, peristent: true);
       final result = await _getConfigStmnt!.select([key]);
       if (result.isEmpty) {
@@ -485,8 +485,8 @@ final class Jldb {
     });
   }
 
-  AsyncResultOptional<EintragApiModel> getEintrag(UUID id) async {
-    return Result.safeNullableAsync(() async {
+  AsyncResult<EintragApiModel?> getEintrag(UUID id) async {
+    return Result.safeAsync(() async {
       _getEintragStmnt ??= await _database.prepare(
         _getAllEintraegeSql.replaceFirst('%COND%', 'where e.id = ?'),
         peristent: true,
@@ -501,7 +501,7 @@ final class Jldb {
     });
   }
 
-  AsyncResultOptional<String> getEintragForSigning(
+  AsyncResult<String?> getEintragForSigning(
     UUID id,
     int version,
     DateTime timestamp,
@@ -511,7 +511,7 @@ final class Jldb {
       5 => signV5Query,
       _ => throw UnsupportedError('Unsupported signing version: $version'),
     };
-    return Result.safeNullableAsync(() async {
+    return Result.safeAsync(() async {
       final result = await _database.select(query, [id.toString()]);
       if (result.isEmpty) {
         return null;
@@ -527,9 +527,9 @@ final class Jldb {
     });
   }
 
-  AsyncResultOptional<IdentityApiModel> getIdentity(UUID id) async {
+  AsyncResult<IdentityApiModel?> getIdentity(UUID id) async {
     const sql = 'select id, public_key from identity where id = ?;';
-    return Result.safeNullableAsync(() async {
+    return Result.safeAsync(() async {
       _getIdentityStmnt ??= await _database.prepare(sql, peristent: true);
       final result = await _getIdentityStmnt!.select([id.toString()]);
       if (result.isEmpty) {
@@ -623,7 +623,7 @@ final class Jldb {
   });
 
   AsyncVoidResult deleteJugendlicher(UUID id) => Result.voidSafeAsync(() async {
-    final current = await getJugendlicher(id).unwrap().unsafe();
+    final current = await getJugendlicher(id).unwrap();
     if (current == null) {
       throw StateError('Jugendlicher mit ID $id nicht gefunden.');
     }
@@ -680,7 +680,7 @@ final class Jldb {
     });
   }
 
-  AsyncResultOptional<JugendlicherApiModel> getJugendlicher(UUID id) async {
+  AsyncResult<JugendlicherApiModel?> getJugendlicher(UUID id) async {
     const sql = '''
       select 
         j.id, 
@@ -706,7 +706,7 @@ final class Jldb {
         ) as je on j.id = je.jid
       where j.id = ?;
     ''';
-    return Result.safeNullableAsync(() async {
+    return Result.safeAsync(() async {
       _getJugendlicherStmnt ??= await _database.prepare(sql, peristent: true);
       final result = await _getJugendlicherStmnt!.select([id.toString()]);
       if (result.isEmpty) {
@@ -736,9 +736,9 @@ final class Jldb {
     });
   }
 
-  AsyncResultOptional<KategorieApiModel> getKategorie(UUID id) async {
+  AsyncResult<KategorieApiModel?> getKategorie(UUID id) async {
     const sql = 'select id, name, berichtsthema from kategorien where id = ?;';
-    return Result.safeNullableAsync(() async {
+    return Result.safeAsync(() async {
       _getKategorieStmnt ??= await _database.prepare(sql, peristent: true);
       final result = await _getKategorieStmnt!.select([id.toString()]);
       if (result.isEmpty) {
@@ -792,7 +792,7 @@ final class Jldb {
         id.toString(),
         name,
       ]);
-      if (updated.isEmpty && await getKategorie(id).unwrap() is Some) {
+      if (updated.isEmpty && await getKategorie(id).unwrap() != null) {
         throw KategorieNameGesperrtException(id);
       }
     });
@@ -893,8 +893,8 @@ final class Jldb {
     });
   }
 
-  AsyncResultOptional<BerichtsentwurfApiModel> getBerichtsentwurf(int year) {
-    return Result.safeNullableAsync(() async {
+  AsyncResult<BerichtsentwurfApiModel?> getBerichtsentwurf(int year) {
+    return Result.safeAsync(() async {
       final rows = await _database.select(
         '$_berichtsentwurfSelect where year = ?;',
         [year],

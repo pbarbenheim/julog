@@ -23,14 +23,14 @@ void main() {
         expect(created.status, equals(BerichtsentwurfStatus.entwurf));
         expect(created.exportedAt, isNull);
 
-        final loaded = (await db.getBerichtsentwurf(2024).unwrap()).unwrap();
+        final loaded = (await db.getBerichtsentwurf(2024).unwrap())!;
         expect(loaded, equals(created));
       },
     );
 
     test('getBerichtsentwurf returns None for a year without draft', () async {
       final result = await db.getBerichtsentwurf(2024).unwrap();
-      expect(result is None, isTrue);
+      expect(result, isNull);
     });
 
     test('there is at most one draft per year', () async {
@@ -47,7 +47,7 @@ void main() {
 
       expect(second, isA<Failure>());
       // The existing draft is untouched.
-      final loaded = (await db.getBerichtsentwurf(2024).unwrap()).unwrap();
+      final loaded = (await db.getBerichtsentwurf(2024).unwrap())!;
       expect(loaded.angaben, equals({'Frage_01': true}));
       expect(await db.getAllBerichtsentwuerfe().unwrap(), hasLength(1));
     });
@@ -70,7 +70,7 @@ void main() {
             )
             .unwrap();
 
-        final loaded = (await db.getBerichtsentwurf(2024).unwrap()).unwrap();
+        final loaded = (await db.getBerichtsentwurf(2024).unwrap())!;
         expect(
           loaded.angaben,
           equals({
@@ -114,8 +114,8 @@ void main() {
           )
           .unwrap();
 
-      final d2023 = (await db.getBerichtsentwurf(2023).unwrap()).unwrap();
-      final d2024 = (await db.getBerichtsentwurf(2024).unwrap()).unwrap();
+      final d2023 = (await db.getBerichtsentwurf(2023).unwrap())!;
+      final d2024 = (await db.getBerichtsentwurf(2024).unwrap())!;
       expect(d2023.angaben, equals({'Frage_01': true}));
       expect(d2023.ueberschreibungen, equals({'Arbeit_Wert_01': 1}));
       expect(d2024.angaben, equals({'Frage_02': true}));
@@ -141,7 +141,7 @@ void main() {
 
         await db.markBerichtsentwurfExported(2024, first).unwrap();
 
-        final loaded = (await db.getBerichtsentwurf(2024).unwrap()).unwrap();
+        final loaded = (await db.getBerichtsentwurf(2024).unwrap())!;
         expect(loaded.status, equals(BerichtsentwurfStatus.exportiert));
         expect(loaded.exportedAt, equals(first));
       });
@@ -152,7 +152,7 @@ void main() {
 
         await db.markBerichtsentwurfExported(2024, second).unwrap();
 
-        final loaded = (await db.getBerichtsentwurf(2024).unwrap()).unwrap();
+        final loaded = (await db.getBerichtsentwurf(2024).unwrap())!;
         expect(loaded.status, equals(BerichtsentwurfStatus.exportiert));
         expect(loaded.exportedAt, equals(second));
       });
@@ -169,7 +169,7 @@ void main() {
             )
             .unwrap();
 
-        final loaded = (await db.getBerichtsentwurf(2024).unwrap()).unwrap();
+        final loaded = (await db.getBerichtsentwurf(2024).unwrap())!;
         expect(loaded.angaben, equals({'Frage_03': true}));
         expect(loaded.status, equals(BerichtsentwurfStatus.exportiert));
         expect(loaded.exportedAt, equals(first));
@@ -181,7 +181,7 @@ void main() {
 
         await db.markBerichtsentwurfExported(2024, first).unwrap();
 
-        final other = (await db.getBerichtsentwurf(2023).unwrap()).unwrap();
+        final other = (await db.getBerichtsentwurf(2023).unwrap())!;
         expect(other.status, equals(BerichtsentwurfStatus.entwurf));
         expect(other.exportedAt, isNull);
       });
@@ -246,7 +246,7 @@ void main() {
 
         await db.createBerichtsentwurf(2024).unwrap();
 
-        final previous = (await db.getBerichtsentwurf(2023).unwrap()).unwrap();
+        final previous = (await db.getBerichtsentwurf(2023).unwrap())!;
         expect(previous.angaben, equals(angaben2023));
         expect(previous.ueberschreibungen, equals({'Arbeit_Wert_01': 99}));
         expect(previous.status, equals(BerichtsentwurfStatus.exportiert));
@@ -266,8 +266,7 @@ void main() {
               )
               .unwrap();
 
-          final previous = (await db.getBerichtsentwurf(2023).unwrap())
-              .unwrap();
+          final previous = (await db.getBerichtsentwurf(2023).unwrap())!;
           expect(previous.angaben, equals(angaben2023));
         },
       );
@@ -388,8 +387,7 @@ void main() {
       final reopened = await Jldb.open(path).unwrap();
       addTearDown(reopened.close);
 
-      final loaded = (await reopened.getBerichtsentwurf(2024).unwrap())
-          .unwrap();
+      final loaded = (await reopened.getBerichtsentwurf(2024).unwrap())!;
       expect(loaded.year, equals(2024));
       expect(
         loaded.angaben,

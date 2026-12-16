@@ -9,7 +9,7 @@ abstract class JulogRepository<
   SaveType extends Object
 > {
   @protected
-  final Map<String, Optional<ModelType>> cache = {};
+  final Map<String, ModelType> cache = {};
   bool _cacheSynced = false;
 
   JulogRepository();
@@ -23,10 +23,7 @@ abstract class JulogRepository<
   AsyncResult<List<ModelType>> getAll() {
     return Result.safeAsync(() async {
       if (_cacheSynced) {
-        return cache.values
-            .whereType<Some<ModelType>>()
-            .map((e) => e.unwrap())
-            .toList();
+        return cache.values.toList();
       }
       final result = await fetchAllFromJldb();
       if (result is Failure<List<ApiType>>) {
@@ -36,7 +33,7 @@ abstract class JulogRepository<
       final List<ModelType> itemList = [];
       for (var record in records) {
         final item = await fromJldbRecord(record);
-        cache[getId(item)] = Some(item);
+        cache[getId(item)] = item;
         itemList.add(item);
       }
       _cacheSynced = true;
@@ -44,25 +41,21 @@ abstract class JulogRepository<
     });
   }
 
-  AsyncResult<Optional<ModelType>> getById(String id) async {
+  AsyncResult<ModelType?> getById(String id) async {
     if (!_cacheSynced) {
       final allResult = await getAll();
       if (allResult is Failure<List<ModelType>>) {
         return Failure(allResult.error);
       }
     }
-    if (cache.containsKey(id)) {
-      return Success(cache[id]!);
-    } else {
-      return Success(None<ModelType>());
-    }
+    return Success(cache[id]);
   }
 
   AsyncResult<ModelType> save(SaveType data) async {
     final result = await createInJldb(data);
     if (result is Success<ModelType>) {
       final item = result.unwrap();
-      cache[getId(item)] = Some(item);
+      cache[getId(item)] = item;
     }
     return result;
   }

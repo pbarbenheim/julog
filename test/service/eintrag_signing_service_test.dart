@@ -23,11 +23,7 @@ class _Stub<M extends Object, A extends Object, S extends Object>
   _Stub(this._items, this._idOf);
 
   @override
-  AsyncResult<Optional<M>> getById(String id) async => Success(
-    Optional.fromNullable(
-      _items.where((item) => _idOf(item) == id).firstOrNull,
-    ),
-  );
+  AsyncResult<M?> getById(String id) async => Success(_items.where((item) => _idOf(item) == id).firstOrNull);
 
   @override
   AsyncResult<List<M>> getAll() async => Success(List.of(_items));
@@ -79,10 +75,10 @@ class _IdentityOpenerStub implements IdentityOpener {
   _IdentityOpenerStub(this._result);
 
   @override
-  AsyncResultOptional<OpenIdentity> openIdentity(
+  AsyncResult<OpenIdentity?> openIdentity(
     String id,
     String password,
-  ) async => Success(Optional.fromNullable(_result));
+  ) async => Success(_result);
 }
 
 class _FailingIdentityOpenerStub implements IdentityOpener {
@@ -90,7 +86,7 @@ class _FailingIdentityOpenerStub implements IdentityOpener {
   _FailingIdentityOpenerStub(this._exception);
 
   @override
-  AsyncResultOptional<OpenIdentity> openIdentity(
+  AsyncResult<OpenIdentity?> openIdentity(
     String id,
     String password,
   ) async => Failure(_exception);
@@ -101,11 +97,11 @@ class _SigningDataStub implements EintragSigningDataSource {
   _SigningDataStub(this._data);
 
   @override
-  AsyncResult<Optional<String>> getEintragSigningData(
+  AsyncResult<String?> getEintragSigningData(
     String eintragId,
     int version,
     DateTime timestamp,
-  ) async => Success(Optional.fromNullable(_data));
+  ) async => Success(_data);
 }
 
 // ---------------------------------------------------------------------------

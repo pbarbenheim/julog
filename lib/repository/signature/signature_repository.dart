@@ -65,8 +65,14 @@ class _SignatureRepository
             signature.version,
             signature.timestamp,
           )
-          .unwrapAll();
-      final identity = await _jldb.getIdentity(identityId).unwrapAll();
+          .unwrap();
+      if (eintragResult == null) {
+        throw StateError('Signing data not found for eintrag: $eintragId');
+      }
+      final identity = await _jldb.getIdentity(identityId).unwrap();
+      if (identity == null) {
+        throw StateError('Identity not found: $identityId');
+      }
       final publicKey = crypto.PublicKey.fromString(identity.publicKey);
       final isValid = await compute(
         ((crypto.PublicKey, String, crypto.Signature) data) => data.$1

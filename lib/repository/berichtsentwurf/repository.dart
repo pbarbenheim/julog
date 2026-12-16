@@ -50,8 +50,8 @@ class BerichtsentwurfRepository
     );
   }
 
-  /// Der Entwurf für [year], `None` wenn es keinen gibt.
-  AsyncResult<Optional<Berichtsentwurf>> getByYear(int year) =>
+  /// Der Entwurf für [year], `null` wenn es keinen gibt.
+  AsyncResult<Berichtsentwurf?> getByYear(int year) =>
       getById(year.toString());
 
   /// Ersetzt Angaben und Überschreibungen des Entwurfs. Status und

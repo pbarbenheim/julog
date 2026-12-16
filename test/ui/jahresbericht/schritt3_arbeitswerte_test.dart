@@ -265,7 +265,7 @@ void main() {
     final gespeichert = await tester.runAsync(
       () => BerichtsentwurfRepository(jldb: db).getByYear(2025).unwrap(),
     );
-    final entwurf = gespeichert!.unwrap();
+    final entwurf = gespeichert!;
     expect(entwurf.ueberschreibungen.toMap(), {'Arbeit_Wert_13': 4});
     expect(entwurf.angaben.arbeitWert11, 45);
 

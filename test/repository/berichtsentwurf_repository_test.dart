@@ -53,11 +53,11 @@ void main() {
     test(
       'getByYear returns None without a draft and the draft with one',
       () async {
-        expect((await repo.getByYear(2024).unwrap()) is None, isTrue);
+        expect(await repo.getByYear(2024).unwrap(), isNull);
 
         final created = await repo.save(2024).unwrap();
 
-        expect((await repo.getByYear(2024).unwrap()).unwrap(), created);
+        expect((await repo.getByYear(2024).unwrap())!, created);
       },
     );
 
@@ -74,13 +74,13 @@ void main() {
 
         // A fresh repository reads straight from the file.
         final fresh = BerichtsentwurfRepository(jldb: db);
-        final loaded = (await fresh.getByYear(2024).unwrap()).unwrap();
+        final loaded = (await fresh.getByYear(2024).unwrap())!;
         expect(loaded.angaben, angaben);
         expect(loaded.ueberschreibungen, ueberschreibungen);
         expect(loaded.status, EntwurfStatus.entwurf);
 
         // The updating repository serves the new values too.
-        final cached = (await repo.getByYear(2024).unwrap()).unwrap();
+        final cached = (await repo.getByYear(2024).unwrap())!;
         expect(cached.angaben, angaben);
         expect(cached.ueberschreibungen, ueberschreibungen);
       },
@@ -101,13 +101,13 @@ void main() {
         await repo.save(2024).unwrap();
 
         await repo.markExported(2024, DateTime(2025, 1, 15, 10)).unwrap();
-        var loaded = (await repo.getByYear(2024).unwrap()).unwrap();
+        var loaded = (await repo.getByYear(2024).unwrap())!;
         expect(loaded.status, EntwurfStatus.exportiert);
         expect(loaded.exportedAt, DateTime(2025, 1, 15, 10));
 
         await repo.markExported(2024, DateTime(2025, 2, 3, 8)).unwrap();
         final fresh = BerichtsentwurfRepository(jldb: db);
-        loaded = (await fresh.getByYear(2024).unwrap()).unwrap();
+        loaded = (await fresh.getByYear(2024).unwrap())!;
         expect(loaded.status, EntwurfStatus.exportiert);
         expect(loaded.exportedAt, DateTime(2025, 2, 3, 8));
       },
@@ -119,7 +119,7 @@ void main() {
 
       await repo.markExported(2024).unwrap();
 
-      final loaded = (await repo.getByYear(2024).unwrap()).unwrap();
+      final loaded = (await repo.getByYear(2024).unwrap())!;
       expect(loaded.exportedAt, isNotNull);
       expect(
         loaded.exportedAt!.isBefore(
@@ -155,7 +155,7 @@ void main() {
       expect(created.exportedAt, isNull);
 
       // The previous year keeps everything.
-      final previous = (await repo.getByYear(2023).unwrap()).unwrap();
+      final previous = (await repo.getByYear(2023).unwrap())!;
       expect(previous.ueberschreibungen, ueberschreibungen);
       expect(previous.status, EntwurfStatus.exportiert);
     });
