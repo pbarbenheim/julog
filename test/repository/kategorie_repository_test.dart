@@ -79,7 +79,7 @@ void main() {
       expect(loaded.berichtsthema, Berichtsthema.ersteHilfeUndPraevention);
 
       // The edited repository serves the new values too.
-      final cached = (await repo.getById(kat.id).unwrap()).unwrap();
+      final cached = (await repo.getById(kat.id).unwrap())!;
       expect(cached.name, 'Neu');
       expect(cached.berichtsthema, Berichtsthema.ersteHilfeUndPraevention);
     });
@@ -92,7 +92,7 @@ void main() {
 
       await repo.edit((id: kat.id, name: 'K', berichtsthema: null)).unwrap();
 
-      final loaded = (await repo.getById(kat.id).unwrap()).unwrap();
+      final loaded = (await repo.getById(kat.id).unwrap())!;
       expect(loaded.berichtsthema, isNull);
     });
 
@@ -162,7 +162,7 @@ void main() {
           (result as Failure).error,
           isA<KategorieNameGesperrtException>(),
         );
-        final loaded = (await repo.getById(kat.id).unwrap()).unwrap();
+        final loaded = (await repo.getById(kat.id).unwrap())!;
         expect(loaded.name, 'Alt');
       });
 
@@ -173,7 +173,7 @@ void main() {
           berichtsthema: Berichtsthema.sport,
         )).unwrap();
 
-        final loaded = (await repo.getById(kat.id).unwrap()).unwrap();
+        final loaded = (await repo.getById(kat.id).unwrap())!;
         expect(loaded.berichtsthema, Berichtsthema.sport);
       });
 

@@ -66,26 +66,27 @@ class EintragAssembly {
     signatureRepo,
   ) {
     return Result.safeAsync(() async {
-      final eintragOpt = await _eintragRepo.getById(eintragId).unwrap();
-      if (eintragOpt is None<Eintrag>) {
+      final eintrag = await _eintragRepo.getById(eintragId).unwrap();
+      if (eintrag == null) {
         throw Exception('Eintrag not found: $eintragId');
       }
-      final eintrag = eintragOpt.unwrap();
 
-      final kategorieOpt = await _kategorieRepo
+      final kategorie = await _kategorieRepo
           .getById(eintrag.kategorieId)
           .unwrap();
-      if (kategorieOpt is None<Kategorie>) {
+      if (kategorie == null) {
         throw Exception('Kategorie not found: ${eintrag.kategorieId}');
       }
-      final kategorie = kategorieOpt.unwrap();
 
       final signatures = await signatureRepo
           .getAll()
           .mapIterable((signature) async {
             final identity = await _identityRepo
                 .getById(signature.identityId)
-                .unwrapAll();
+                .unwrap();
+            if (identity == null) {
+              throw Exception('Identity not found: ${signature.identityId}');
+            }
             return ShowingSignature.fromSignature(
               signature: signature,
               identity: identity,
@@ -95,17 +96,17 @@ class EintragAssembly {
           .unwrap();
 
       Future<Betreuer> resolveBetreuer(String id) async {
-        final opt = await _betreuerRepo.getById(id).unwrap();
-        if (opt is None<Betreuer>) throw Exception('Betreuer not found: $id');
-        return opt.unwrap();
+        final betreuer = await _betreuerRepo.getById(id).unwrap();
+        if (betreuer == null) throw Exception('Betreuer not found: $id');
+        return betreuer;
       }
 
       Future<Jugendlicher> resolveJugendlicher(String id) async {
-        final opt = await _jugendlicheRepo.getById(id).unwrap();
-        if (opt is None<Jugendlicher>) {
+        final jugendlicher = await _jugendlicheRepo.getById(id).unwrap();
+        if (jugendlicher == null) {
           throw Exception('Jugendlicher not found: $id');
         }
-        return opt.unwrap();
+        return jugendlicher;
       }
 
       final betreuerList = await Future.wait(

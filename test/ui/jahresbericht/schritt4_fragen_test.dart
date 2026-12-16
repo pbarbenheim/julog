@@ -231,7 +231,7 @@ void main() {
     final gespeichert = await tester.runAsync(
       () => BerichtsentwurfRepository(jldb: db).getByYear(2025).unwrap(),
     );
-    expect(gespeichert!.unwrap().angaben.fragen, {13: true, 14: false});
+    expect(gespeichert!.angaben.fragen, {13: true, 14: false});
 
     await tester.tap(find.byKey(const Key('assistent_zurueck')));
     await _settle(tester);

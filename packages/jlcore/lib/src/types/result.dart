@@ -2,22 +2,21 @@ import 'dart:async';
 
 import 'package:meta/meta.dart';
 
-import 'optional.dart';
 import 'unit.dart' as type_unit;
 
-sealed class ResultDart<S extends Object, F extends Exception> {
+sealed class ResultDart<S extends Object?, F extends Exception> {
   S unwrap();
   S getOrElse(S Function(F failure) onFailure);
   S getOrDefault(S defaultValue);
 
   F unwrapFailure();
 
-  ResultDart<W, Exception> when<W extends Object>(
+  ResultDart<W, Exception> when<W extends Object?>(
     W Function(S value) onSuccess,
     Exception Function(F error)? onFailure,
   );
 
-  ResultDart<W, Exception> map<W extends Object>(
+  ResultDart<W, Exception> map<W extends Object?>(
     W Function(S value) transform,
   ) => when(transform, null);
 
@@ -31,7 +30,7 @@ sealed class ResultDart<S extends Object, F extends Exception> {
   static VoidFailure voidFailure(Exception error) =>
       FailureDart<type_unit.Unit, Exception>(error);
 
-  static Result<W> safe<W extends Object>(W Function() fn) {
+  static Result<W> safe<W extends Object?>(W Function() fn) {
     try {
       final value = fn();
       return Success<W>(value);
@@ -49,7 +48,7 @@ sealed class ResultDart<S extends Object, F extends Exception> {
     }
   }
 
-  static AsyncResult<W> safeAsync<W extends Object>(
+  static AsyncResult<W> safeAsync<W extends Object?>(
     FutureOr<W> Function() fn,
   ) async {
     try {
@@ -69,29 +68,10 @@ sealed class ResultDart<S extends Object, F extends Exception> {
     }
   }
 
-  static ResultOptional<S> safeNullable<S extends Object>(S? Function() fn) {
-    try {
-      final value = fn();
-      return ResultOptional<S>.success(Optional<S>.fromNullable(value));
-    } on Exception catch (e) {
-      return ResultOptional<S>.failure(e);
-    }
-  }
-
-  static AsyncResultOptional<S> safeNullableAsync<S extends Object>(
-    FutureOr<S?> Function() fn,
-  ) async {
-    try {
-      final value = await fn();
-      return ResultOptional<S>.success(Optional<S>.fromNullable(value));
-    } on Exception catch (e) {
-      return ResultOptional<S>.failure(e);
-    }
-  }
 }
 
 @immutable
-final class SuccessDart<S extends Object, F extends Exception>
+final class SuccessDart<S extends Object?, F extends Exception>
     extends ResultDart<S, F> {
   final S _value;
 
@@ -111,7 +91,7 @@ final class SuccessDart<S extends Object, F extends Exception>
   S getOrElse(S Function(F failure) onFailure) => _value;
 
   @override
-  ResultDart<W, Exception> when<W extends Object>(
+  ResultDart<W, Exception> when<W extends Object?>(
     W Function(S value) onSuccess,
     Exception Function(F error)? onFailure,
   ) {
@@ -130,7 +110,7 @@ final class SuccessDart<S extends Object, F extends Exception>
 }
 
 @immutable
-final class FailureDart<S extends Object, F extends Exception>
+final class FailureDart<S extends Object?, F extends Exception>
     extends ResultDart<S, F> {
   final F _error;
 
@@ -150,7 +130,7 @@ final class FailureDart<S extends Object, F extends Exception>
   S getOrElse(S Function(F failure) onFailure) => onFailure(_error);
 
   @override
-  ResultDart<W, Exception> when<W extends Object>(
+  ResultDart<W, Exception> when<W extends Object?>(
     W Function(S value) onSuccess,
     Exception Function(F error)? onFailure,
   ) {
@@ -170,20 +150,20 @@ final class FailureDart<S extends Object, F extends Exception>
   F unwrapFailure() => _error;
 }
 
-typedef Result<S extends Object> = ResultDart<S, Exception>;
-typedef Success<S extends Object> = SuccessDart<S, Exception>;
-typedef Failure<S extends Object> = FailureDart<S, Exception>;
+typedef Result<S extends Object?> = ResultDart<S, Exception>;
+typedef Success<S extends Object?> = SuccessDart<S, Exception>;
+typedef Failure<S extends Object?> = FailureDart<S, Exception>;
 
 typedef VoidResult = ResultDart<type_unit.Unit, Exception>;
 typedef VoidSuccess = SuccessDart<type_unit.Unit, Exception>;
 typedef VoidFailure = FailureDart<type_unit.Unit, Exception>;
 
 typedef AsyncVoidResult = AsyncResult<type_unit.Unit>;
-typedef AsyncResultDart<S extends Object, F extends Exception> =
+typedef AsyncResultDart<S extends Object?, F extends Exception> =
     Future<ResultDart<S, F>>;
-typedef AsyncResult<S extends Object> = Future<Result<S>>;
+typedef AsyncResult<S extends Object?> = Future<Result<S>>;
 
-extension AsyncResultMethods<S extends Object, F extends Exception>
+extension AsyncResultMethods<S extends Object?, F extends Exception>
     on AsyncResultDart<S, F> {
   Future<S> unwrap() async => then((result) => result.unwrap());
 
@@ -193,12 +173,12 @@ extension AsyncResultMethods<S extends Object, F extends Exception>
   Future<S> getOrElse(S Function(F failure) onFailure) async =>
       then((result) => result.getOrElse(onFailure));
 
-  AsyncResultDart<W, Exception> when<W extends Object>(
+  AsyncResultDart<W, Exception> when<W extends Object?>(
     W Function(S value) onSuccess,
     F Function(F error)? onFailure,
   ) async => then((result) => result.when(onSuccess, onFailure));
 
-  AsyncResultDart<W, Exception> map<W extends Object>(
+  AsyncResultDart<W, Exception> map<W extends Object?>(
     FutureOr<W> Function(S value) transform,
   ) async => then((result) async {
     if (result is FailureDart<S, F>) {
@@ -217,9 +197,9 @@ extension AsyncResultMethods<S extends Object, F extends Exception>
   });
 }
 
-extension AsyncResultIterableMethods<S extends Object, F extends Exception>
+extension AsyncResultIterableMethods<S extends Object?, F extends Exception>
   on AsyncResultDart<Iterable<S>, F> {
-  AsyncResultDart<Iterable<W>, Exception> mapIterable<W extends Object>(W Function(S e) toElement) {
+  AsyncResultDart<Iterable<W>, Exception> mapIterable<W extends Object?>(W Function(S e) toElement) {
     return map((value) => value.map(toElement));
   }
 
@@ -229,23 +209,3 @@ extension AsyncResultIterableMethods<S extends Object, F extends Exception>
 }
 
 T identity<T>(T value) => value;
-
-typedef ResultOptional<S extends Object> = Result<Optional<S>>;
-typedef AsyncResultOptional<S extends Object> = AsyncResult<Optional<S>>;
-
-extension ResultOptionalMethods<S extends Object, F extends Exception>
-    on ResultOptional<S> {
-  S unwrapAll() {
-    final optional = unwrap();
-    return optional.unwrap();
-  }
-}
-
-extension AsyncResultOptionalMethods<S extends Object, F extends Exception>
-    on AsyncResultOptional<S> {
-  Future<S> unwrapAll() async {
-    final result = await this;
-    final optional = result.unwrap();
-    return optional.unwrap();
-  }
-}

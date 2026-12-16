@@ -66,7 +66,7 @@ void main() {
       expect(daten(2025).entwurf.year, 2025);
       expect(daten(2025).entwurf.status, EntwurfStatus.entwurf);
       expect(daten(2025).berichtswert['Mitglieder_Anz_M'], 1);
-      expect(await freshRepo().getByYear(2025).unwrap(), isA<Some>());
+      expect(await freshRepo().getByYear(2025).unwrap(), isNotNull);
     });
 
     test('resumes an existing draft instead of creating a new one', () async {
@@ -92,13 +92,13 @@ void main() {
 
         expect(daten(2025).entwurf.angaben.arbeitWert20, 40);
         expect(daten(2025).hatUngespeicherteAenderungen, isTrue);
-        final before = (await freshRepo().getByYear(2025).unwrap()).unwrap();
+        final before = (await freshRepo().getByYear(2025).unwrap())!;
         expect(before.angaben.arbeitWert20, isNull);
 
         await vm.speichern();
 
         expect(daten(2025).hatUngespeicherteAenderungen, isFalse);
-        final after = (await freshRepo().getByYear(2025).unwrap()).unwrap();
+        final after = (await freshRepo().getByYear(2025).unwrap())!;
         expect(after.angaben.arbeitWert20, 40);
       },
     );
@@ -137,7 +137,7 @@ void main() {
       await vm.vorVerlassen();
 
       expect(hookRuns, 1);
-      final saved = (await freshRepo().getByYear(2025).unwrap()).unwrap();
+      final saved = (await freshRepo().getByYear(2025).unwrap())!;
       expect(saved.angaben.frage(3), false);
     });
 

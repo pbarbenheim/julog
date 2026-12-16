@@ -88,12 +88,10 @@ class DashboardViewModel {
     if (lastEintragModel != null) {
       lastEintragDate = lastEintragModel.start;
 
-      final kategorieOpt = await _kategorieRepo
+      final kategorie = await _kategorieRepo
           .getById(lastEintragModel.kategorieId)
           .unwrap();
-      final kategorieName = kategorieOpt is Some<Kategorie>
-          ? kategorieOpt.unwrap().name
-          : '';
+      final kategorieName = kategorie?.name ?? '';
 
       final aktivAtDate = jugendliche.where((j) {
         if (j.replacedBy != null) return false;

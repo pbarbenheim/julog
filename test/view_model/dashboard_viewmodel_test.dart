@@ -19,11 +19,7 @@ class _Stub<M extends Object, A extends Object, S extends Object>
   _Stub(this._items, this._idOf);
 
   @override
-  AsyncResult<Optional<M>> getById(String id) async => Success(
-    Optional.fromNullable(
-      _items.where((item) => _idOf(item) == id).firstOrNull,
-    ),
-  );
+  AsyncResult<M?> getById(String id) async => Success(_items.where((item) => _idOf(item) == id).firstOrNull);
 
   @override
   AsyncResult<List<M>> getAll() async => Success(List.of(_items));

@@ -123,7 +123,7 @@ Future<Berichtsentwurf> ladeOderErzeugeEntwurf(
   int year,
 ) async {
   final vorhanden = await repo.getByYear(year).unwrap();
-  if (vorhanden is Some<Berichtsentwurf>) return vorhanden.unwrap();
+  if (vorhanden != null) return vorhanden;
   return repo.save(year).unwrap();
 }
 

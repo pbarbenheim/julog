@@ -95,13 +95,13 @@ void main() {
       await db.createBetreuer(betreuer).unwrap();
 
       final result = await db.getBetreuer(betreuer.id).unwrap();
-      expect(result is Some, isTrue);
-      expect(result.unwrap(), equals(betreuer));
+      expect(result, isNotNull);
+      expect(result!, equals(betreuer));
     });
 
     test('getBetreuer returns None for an unknown id', () async {
       final result = await db.getBetreuer(UUID.generate()).unwrap();
-      expect(result is None, isTrue);
+      expect(result, isNull);
     });
 
     test('getAllBetreuer returns an empty list for an empty db', () async {
@@ -154,8 +154,8 @@ void main() {
       final id = await db.createJugendlicher(_makeJugDto()).unwrap();
       final result = await db.getJugendlicher(id).unwrap();
 
-      expect(result is Some, isTrue);
-      final jug = result.unwrap();
+      expect(result, isNotNull);
+      final jug = result!;
       expect(jug.id, equals(id));
       expect(jug.name, equals('Alice'));
       expect(jug.sex, equals(Sex.female));
@@ -163,7 +163,7 @@ void main() {
 
     test('getJugendlicher returns None for an unknown id', () async {
       final result = await db.getJugendlicher(UUID.generate()).unwrap();
-      expect(result is None, isTrue);
+      expect(result, isNull);
     });
 
     test('getAllJugendliche returns all created records', () async {
@@ -177,7 +177,7 @@ void main() {
       await db.deleteJugendlicher(id).unwrap();
 
       final after = await db.getJugendlicher(id).unwrap();
-      expect(after is None, isTrue);
+      expect(after, isNull);
     });
 
     test(
@@ -219,8 +219,8 @@ void main() {
             .createJugendlicher(_makeJugDto(name: 'A', replacesId: aId))
             .unwrap();
 
-        final a = (await db.getJugendlicher(aId).unwrap()).unwrap();
-        final b = (await db.getJugendlicher(bId).unwrap()).unwrap();
+        final a = (await db.getJugendlicher(aId).unwrap())!;
+        final b = (await db.getJugendlicher(bId).unwrap())!;
 
         expect(a.replacedById, equals(bId));
         expect(b.replacesId, equals(aId));
@@ -258,7 +258,7 @@ void main() {
           )
           .unwrap();
 
-      final jug = (await db.getJugendlicher(id).unwrap()).unwrap();
+      final jug = (await db.getJugendlicher(id).unwrap())!;
       expect(jug.sex, equals(Sex.male));
       expect(jug.pass, equals('P123'));
       expect(jug.birthDate, equals(newBirth));
@@ -281,7 +281,7 @@ void main() {
             )
             .unwrap();
 
-        final jug = (await db.getJugendlicher(id).unwrap()).unwrap();
+        final jug = (await db.getJugendlicher(id).unwrap())!;
         expect(jug.name, equals('Alice'));
         expect(jug.replacedById, isNull);
       },
@@ -298,7 +298,7 @@ void main() {
             ),
           )
           .unwrap();
-      final jug = (await db.getJugendlicher(id).unwrap()).unwrap();
+      final jug = (await db.getJugendlicher(id).unwrap())!;
       expect(jug.origin, equals(Origin.neu));
     });
 
@@ -307,7 +307,7 @@ void main() {
         final id = await db
             .createJugendlicher(_makeJugDto(origin: herkunft))
             .unwrap();
-        final jug = (await db.getJugendlicher(id).unwrap()).unwrap();
+        final jug = (await db.getJugendlicher(id).unwrap())!;
         expect(jug.origin, equals(herkunft));
         final all = await db.getAllJugendliche().unwrap();
         expect(all.firstWhere((j) => j.id == id).origin, equals(herkunft));
@@ -328,7 +328,7 @@ void main() {
           )
           .unwrap();
 
-      final jug = (await db.getJugendlicher(id).unwrap()).unwrap();
+      final jug = (await db.getJugendlicher(id).unwrap())!;
       expect(jug.origin, equals(Origin.kinderfeuerwehr));
     });
 
@@ -345,7 +345,7 @@ void main() {
             ),
           )
           .unwrap();
-      final b = (await db.getJugendlicher(bId).unwrap()).unwrap();
+      final b = (await db.getJugendlicher(bId).unwrap())!;
       expect(b.origin, equals(Origin.andereOrganisation));
     });
 
@@ -373,7 +373,7 @@ void main() {
           )
           .unwrap();
 
-      final jug = (await db.getJugendlicher(id).unwrap()).unwrap();
+      final jug = (await db.getJugendlicher(id).unwrap())!;
       expect(jug.pass, isNull);
     });
   });
@@ -398,13 +398,13 @@ void main() {
       await db.createKategorie(kat).unwrap();
 
       final result = await db.getKategorie(kat.id).unwrap();
-      expect(result is Some, isTrue);
-      expect(result.unwrap(), equals(kat));
+      expect(result, isNotNull);
+      expect(result!, equals(kat));
     });
 
     test('getKategorie returns None for an unknown id', () async {
       final result = await db.getKategorie(UUID.generate()).unwrap();
-      expect(result is None, isTrue);
+      expect(result, isNull);
     });
 
     test('getAllKategorien returns an empty list for an empty db', () async {
@@ -425,7 +425,7 @@ void main() {
       final kat = KategorieApiModel(id: UUID.generate(), name: 'Ohne');
       final created = await db.createKategorie(kat).unwrap();
       expect(created.reportTopic, isNull);
-      final loaded = (await db.getKategorie(kat.id).unwrap()).unwrap();
+      final loaded = (await db.getKategorie(kat.id).unwrap())!;
       expect(loaded.reportTopic, isNull);
     });
 
@@ -437,7 +437,7 @@ void main() {
           reportTopic: topic,
         );
         expect((await db.createKategorie(kat).unwrap()).reportTopic, topic);
-        final loaded = (await db.getKategorie(kat.id).unwrap()).unwrap();
+        final loaded = (await db.getKategorie(kat.id).unwrap())!;
         expect(loaded.reportTopic, equals(topic));
       }
       final all = await db.getAllKategorien().unwrap();
@@ -473,7 +473,7 @@ void main() {
           .updateKategorie(kat.id, name: 'Neu', reportTopic: ReportTopic.sport)
           .unwrap();
 
-      final loaded = (await db.getKategorie(kat.id).unwrap()).unwrap();
+      final loaded = (await db.getKategorie(kat.id).unwrap())!;
       expect(loaded.name, equals('Neu'));
       expect(loaded.reportTopic, equals(ReportTopic.sport));
     });
@@ -488,7 +488,7 @@ void main() {
 
       await db.updateKategorie(kat.id, name: 'K', reportTopic: null).unwrap();
 
-      final loaded = (await db.getKategorie(kat.id).unwrap()).unwrap();
+      final loaded = (await db.getKategorie(kat.id).unwrap())!;
       expect(loaded.reportTopic, isNull);
     });
 
@@ -502,7 +502,7 @@ void main() {
           .updateKategorie(a.id, name: 'A2', reportTopic: ReportTopic.sport)
           .unwrap();
 
-      expect((await db.getKategorie(b.id).unwrap()).unwrap(), equals(b));
+      expect((await db.getKategorie(b.id).unwrap())!, equals(b));
     });
 
     test('updateKategorie keeps Eintraege pointing at the Kategorie', () async {
@@ -558,7 +558,7 @@ void main() {
           (result as Failure).error,
           isA<KategorieNameGesperrtException>(),
         );
-        final loaded = (await db.getKategorie(kat.id).unwrap()).unwrap();
+        final loaded = (await db.getKategorie(kat.id).unwrap())!;
         expect(loaded.name, equals('Alt'));
         expect(loaded.reportTopic, isNull);
       });
@@ -576,7 +576,7 @@ void main() {
               )
               .unwrap();
 
-          final loaded = (await db.getKategorie(kat.id).unwrap()).unwrap();
+          final loaded = (await db.getKategorie(kat.id).unwrap())!;
           expect(loaded.name, equals('Alt'));
           expect(loaded.reportTopic, equals(ReportTopic.sport));
         },
@@ -595,7 +595,7 @@ void main() {
 
         await db.updateKategorie(kat.id, name: 'Neu').unwrap();
 
-        final loaded = (await db.getKategorie(kat.id).unwrap()).unwrap();
+        final loaded = (await db.getKategorie(kat.id).unwrap())!;
         expect(loaded.name, equals('Neu'));
       });
 
@@ -606,7 +606,7 @@ void main() {
 
         await db.updateKategorie(kat.id, name: 'Neu').unwrap();
 
-        final loaded = (await db.getKategorie(kat.id).unwrap()).unwrap();
+        final loaded = (await db.getKategorie(kat.id).unwrap())!;
         expect(loaded.name, equals('Neu'));
       });
 
@@ -637,7 +637,7 @@ void main() {
 
       final reopened = await Jldb.open(path).unwrap();
       addTearDown(reopened.close);
-      final loaded = (await reopened.getKategorie(kat.id).unwrap()).unwrap();
+      final loaded = (await reopened.getKategorie(kat.id).unwrap())!;
       expect(loaded.name, equals('Umbenannt'));
       expect(loaded.reportTopic, equals(ReportTopic.ersteHilfeUndPraevention));
     });
@@ -711,13 +711,13 @@ void main() {
       await db.createEintrag(eintrag).unwrap();
 
       final result = await db.getEintrag(eintrag.id).unwrap();
-      expect(result is Some, isTrue);
-      expect(result.unwrap(), equals(eintrag));
+      expect(result, isNotNull);
+      expect(result!, equals(eintrag));
     });
 
     test('getEintrag returns None for an unknown id', () async {
       final result = await db.getEintrag(UUID.generate()).unwrap();
-      expect(result is None, isTrue);
+      expect(result, isNull);
     });
 
     test('getAllEintraege returns all created entries', () async {
@@ -729,7 +729,7 @@ void main() {
     test('attendance sets are stored and separated correctly', () async {
       final eintrag = makeEintrag();
       await db.createEintrag(eintrag).unwrap();
-      final fetched = (await db.getEintrag(eintrag.id).unwrap()).unwrap();
+      final fetched = (await db.getEintrag(eintrag.id).unwrap())!;
 
       expect(fetched.anwesendeJugendlicherIds, contains(jugAnwesendId));
       expect(fetched.entschuldigteJugendlicherIds, contains(jugEntschuldigtId));
@@ -751,7 +751,7 @@ void main() {
         besonderheiten: 'Besonderes',
       );
       await db.createEintrag(eintrag).unwrap();
-      final fetched = (await db.getEintrag(eintrag.id).unwrap()).unwrap();
+      final fetched = (await db.getEintrag(eintrag.id).unwrap())!;
 
       expect(fetched.ort, equals('Berlin'));
       expect(fetched.raum, equals('Raum 1'));
@@ -807,13 +807,13 @@ void main() {
       await db.createIdentity(identity).unwrap();
 
       final result = await db.getIdentity(identity.id).unwrap();
-      expect(result is Some, isTrue);
-      expect(result.unwrap(), equals(identity));
+      expect(result, isNotNull);
+      expect(result!, equals(identity));
     });
 
     test('getIdentity returns None for an unknown id', () async {
       final result = await db.getIdentity(UUID.generate()).unwrap();
-      expect(result is None, isTrue);
+      expect(result, isNull);
     });
 
     test('getAllIdentities returns all created records', () async {
@@ -961,22 +961,22 @@ void main() {
 
     test('domain is stored by create()', () async {
       final result = await db.getConfigValue('domain').unwrap();
-      expect(result is Some, isTrue);
-      expect(result.unwrap(), equals('example.org'));
+      expect(result, isNotNull);
+      expect(result!, equals('example.org'));
     });
 
     test('setConfigValue + getConfigValue round-trip', () async {
       await db.setConfigValue('mykey', 'myvalue').unwrap();
       final result = await db.getConfigValue('mykey').unwrap();
-      expect(result is Some, isTrue);
-      expect(result.unwrap(), equals('myvalue'));
+      expect(result, isNotNull);
+      expect(result!, equals('myvalue'));
     });
 
     test('setConfigValue upserts an existing key', () async {
       await db.setConfigValue('domain', 'v1.org').unwrap();
       await db.setConfigValue('domain', 'v2.org').unwrap();
       final result = await db.getConfigValue('domain').unwrap();
-      expect(result.unwrap(), equals('v2.org'));
+      expect(result!, equals('v2.org'));
     });
 
     // BUG: the implementation accesses result[0][0] without checking for an
@@ -984,7 +984,7 @@ void main() {
     // returning None.  The test documents correct expected behaviour.
     test('getConfigValue returns None for a non-existent key', () async {
       final result = await db.getConfigValue('nonexistent').unwrap();
-      expect(result is None, isTrue);
+      expect(result, isNull);
     });
   });
 
@@ -1111,7 +1111,7 @@ void main() {
         final draft = await opened.createBerichtsentwurf(2024).unwrap();
         expect(draft.angaben, isEmpty);
         expect(
-          (await opened.getBerichtsentwurf(2024).unwrap()).unwrap(),
+          (await opened.getBerichtsentwurf(2024).unwrap())!,
           equals(draft),
         );
       },
@@ -1151,8 +1151,8 @@ void main() {
       final optional = await db
           .getEintragForSigning(eintrag.id, 4, DateTime.now())
           .unwrap();
-      expect(optional is Some, isTrue);
-      final decoded = jsonDecode(optional.unwrap()) as Map<String, dynamic>;
+      expect(optional, isNotNull);
+      final decoded = jsonDecode(optional!) as Map<String, dynamic>;
       expect(decoded['version'], equals(4));
     });
 
@@ -1160,7 +1160,7 @@ void main() {
       final optional = await db
           .getEintragForSigning(eintrag.id, 4, DateTime.now())
           .unwrap();
-      final decoded = jsonDecode(optional.unwrap()) as Map<String, dynamic>;
+      final decoded = jsonDecode(optional!) as Map<String, dynamic>;
       expect(decoded.containsKey('timestamp'), isFalse);
     });
 
@@ -1168,8 +1168,8 @@ void main() {
       final optional = await db
           .getEintragForSigning(eintrag.id, 5, DateTime.now())
           .unwrap();
-      expect(optional is Some, isTrue);
-      final decoded = jsonDecode(optional.unwrap()) as Map<String, dynamic>;
+      expect(optional, isNotNull);
+      final decoded = jsonDecode(optional!) as Map<String, dynamic>;
       expect(decoded['version'], equals(5));
     });
 
@@ -1178,7 +1178,7 @@ void main() {
       final optional = await db
           .getEintragForSigning(eintrag.id, 5, ts)
           .unwrap();
-      final decoded = jsonDecode(optional.unwrap()) as Map<String, dynamic>;
+      final decoded = jsonDecode(optional!) as Map<String, dynamic>;
       expect(decoded['timestamp'], equals(ts.millisecondsSinceEpoch));
     });
 
@@ -1187,7 +1187,7 @@ void main() {
         final optional = await db
             .getEintragForSigning(eintrag.id, version, DateTime.now())
             .unwrap();
-        final decoded = jsonDecode(optional.unwrap()) as Map<String, dynamic>;
+        final decoded = jsonDecode(optional!) as Map<String, dynamic>;
         expect(decoded['id'], equals(eintrag.id.toString()));
         expect(decoded['thema'], equals(eintrag.thema));
       }
@@ -1197,7 +1197,7 @@ void main() {
       final result = await db
           .getEintragForSigning(UUID.generate(), 4, DateTime.now())
           .unwrap();
-      expect(result is None, isTrue);
+      expect(result, isNull);
     });
 
     test('returns None for an eintrag with no betreuer linked', () async {
@@ -1225,7 +1225,7 @@ void main() {
       final result = await db
           .getEintragForSigning(noBetrEintrag.id, 4, DateTime.now())
           .unwrap();
-      expect(result is None, isTrue);
+      expect(result, isNull);
     });
 
     test(

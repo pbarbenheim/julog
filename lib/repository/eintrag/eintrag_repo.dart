@@ -81,7 +81,7 @@ class EintragRepository
   }
 
   @override
-  AsyncResult<Optional<String>> getEintragSigningData(
+  AsyncResult<String?> getEintragSigningData(
     String eintragId,
     int version,
     DateTime timestamp,

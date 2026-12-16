@@ -179,7 +179,7 @@ void main() {
     var gespeichert = await tester.runAsync(
       () => repo.getByYear(2025).unwrap(),
     );
-    expect(gespeichert!.unwrap().angaben.arbeitWert20, 40);
+    expect(gespeichert!.angaben.arbeitWert20, 40);
 
     container
         .read(jahresberichtAssistentViewModelProvider(2025).notifier)
@@ -190,7 +190,7 @@ void main() {
     gespeichert = await tester.runAsync(
       () => BerichtsentwurfRepository(jldb: db).getByYear(2025).unwrap(),
     );
-    expect(gespeichert!.unwrap().angaben.frage(1), true);
+    expect(gespeichert!.angaben.frage(1), true);
     expect(find.byType(JahresberichtScreen), findsOneWidget);
     expect(find.byKey(const Key('jahresbericht_eintrag_2025')), findsOneWidget);
   });
@@ -210,7 +210,7 @@ void main() {
         jldb: db,
       ).getByYear(DateTime.now().year).unwrap(),
     );
-    expect(gespeichert, isA<Some>());
+    expect(gespeichert, isNotNull);
   });
 
   testWidgets('list: shows status of drafts and continues one', (tester) async {

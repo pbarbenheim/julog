@@ -34,15 +34,15 @@ class IdentityRepository
        _secureStorage = secureStorage;
 
   @override
-  AsyncResultOptional<OpenIdentity> openIdentity(String id, String password) =>
-      Result.safeNullableAsync(() async {
+  AsyncResult<OpenIdentity?> openIdentity(String id, String password) =>
+      Result.safeAsync(() async {
         final recordResult = await _jldb.getIdentity(UUID.fromString(id));
         final record = recordResult.unwrap();
-        if (record is None<IdentityApiModel>) {
+        if (record == null) {
           return null;
         }
         final privateKeyString = await _secureStorage.read(
-          key: 'private_key_${record.unwrap().id.toString()}',
+          key: 'private_key_${record.id.toString()}',
         );
         if (privateKeyString == null) {
           throw PrivateKeyNotFoundException();

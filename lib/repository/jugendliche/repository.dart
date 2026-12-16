@@ -65,16 +65,15 @@ class JugendlicheRepository
 
   AsyncResult<String> editJugendlicher(JugendlicheEditData data) async {
     final currentResult = await getById(data.id);
-    if (currentResult is Failure<Optional<Jugendlicher>>) {
+    if (currentResult is Failure<Jugendlicher?>) {
       return Failure(currentResult.error);
     }
-    final currentOpt = currentResult.unwrap();
-    if (currentOpt is None<Jugendlicher>) {
+    final current = currentResult.unwrap();
+    if (current == null) {
       return Failure(
         Exception('Jugendlicher mit ID ${data.id} nicht gefunden.'),
       );
     }
-    final current = currentOpt.unwrap();
 
     final sex = switch (data.gender) {
       Gender.diverse => Sex.diverse,
@@ -152,15 +151,15 @@ class JugendlicheRepository
           final record = result.unwrap();
 
           final saved = await _jldb.getJugendlicher(record);
-          if (saved is Failure<Optional<JugendlicherApiModel>>) {
+          if (saved is Failure<JugendlicherApiModel?>) {
             return Failure(saved.error);
           }
-          final savedOptional = saved.unwrap();
-          if (savedOptional is None<JugendlicherApiModel>) {
+          final savedRecord = saved.unwrap();
+          if (savedRecord == null) {
             return Failure(Exception('Created Jugendlicher not found'));
           }
 
-          final jugendlicher = fromJldbRecord(savedOptional.unwrap());
+          final jugendlicher = fromJldbRecord(savedRecord);
           return Success(jugendlicher);
         });
   }
@@ -195,9 +194,9 @@ class JugendlicheRepository
   Jugendlicher fromJldbRecord(JugendlicherApiModel record) {
     Jugendlicher? replacedBy;
     if (record.replacedById != null) {
-      final replacedByOptional = cache[record.replacedById!.toString()];
-      if (replacedByOptional is Some<Jugendlicher>) {
-        replacedBy = replacedByOptional.unwrap();
+      final cachedReplacedBy = cache[record.replacedById!.toString()];
+      if (cachedReplacedBy != null) {
+        replacedBy = cachedReplacedBy;
       } else {
         throw StateError(
           'ReplacedBy Jugendlicher with id ${record.replacedById} not found in cache',

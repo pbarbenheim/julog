@@ -207,7 +207,7 @@ void main() {
     final gespeichert = await tester.runAsync(
       () => BerichtsentwurfRepository(jldb: db).getByYear(2025).unwrap(),
     );
-    final a = gespeichert!.unwrap().angaben;
+    final a = gespeichert!.angaben;
     expect(a.einsatzabteilungM, 7);
     expect(a.einsatzabteilungW, 1);
     expect(a.einsatzabteilungD, isNull);

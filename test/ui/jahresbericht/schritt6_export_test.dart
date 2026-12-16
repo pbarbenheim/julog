@@ -216,7 +216,7 @@ void main() {
             .read(berichtsentwurfRepositoryProvider)
             .getByYear(2025)
             .unwrap(),
-      ))!.unwrap();
+      ))!;
 
   group('incomplete report', () {
     testWidgets('says what is missing and where, and blocks the export', (

@@ -13,11 +13,11 @@ import '../repository/signature/signature_repository.dart';
 part 'eintrag_signing_service.g.dart';
 
 abstract interface class IdentityOpener {
-  AsyncResultOptional<OpenIdentity> openIdentity(String id, String password);
+  AsyncResult<OpenIdentity?> openIdentity(String id, String password);
 }
 
 abstract interface class EintragSigningDataSource {
-  AsyncResult<Optional<String>> getEintragSigningData(
+  AsyncResult<String?> getEintragSigningData(
     String eintragId,
     int version,
     DateTime timestamp,
@@ -53,21 +53,19 @@ class EintragSigningService {
           throw Exception('Eintrag $eintragId already has a signature');
         }
 
-        final identityOpt = await _identityOpener
+        final identity = await _identityOpener
             .openIdentity(identityId, password)
             .unwrap();
-        if (identityOpt is None<OpenIdentity>) {
+        if (identity == null) {
           throw Exception('Identity not found: $identityId');
         }
-        final identity = identityOpt.unwrap();
 
-        final signingDataOpt = await _signingDataSource
+        final signingData = await _signingDataSource
             .getEintragSigningData(eintragId, currentVersion, timestamp)
             .unwrap();
-        if (signingDataOpt is None<String>) {
+        if (signingData == null) {
           throw Exception('Signing data not found for eintrag: $eintragId');
         }
-        final signingData = signingDataOpt.unwrap();
 
         final signature = await compute(
           ((crypto.PrivateKey, String) data) =>
